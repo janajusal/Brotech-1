@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Space Grotesk", sans-serif;
+  --font-mono: "Space Grotesk", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ice-50: #f8fbff;
+  --color-ice-100: #ebf3ff;
+  --color-ice-200: #d6e7ff;
+  --color-electric-500: #0077ff;
+  --color-electric-600: #0066ff;
+  --color-electric-700: #0052d4;
+  --color-cyan-400: #38bdf8;
+  --color-silver-100: #f1f5f9;
+  --color-silver-200: #e2e8f0;
+  --color-silver-300: #cbd5e1;
+  --color-charcoal-900: #0f172a;
+  --color-charcoal-700: #334155;
+  --color-charcoal-500: #64748b;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Ultra Modern subtle electric-blue ambient lighting & frosted glass helpers */
+.glass-floating {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.ice-glow-card {
+  box-shadow:
+    0 12px 32px -12px rgba(0, 102, 255, 0.1),
+    0 2px 8px -2px rgba(15, 23, 42, 0.04);
+}
+
+.ice-glow-card:hover {
+  box-shadow:
+    0 20px 44px -14px rgba(0, 102, 255, 0.2),
+    0 4px 14px -4px rgba(15, 23, 42, 0.06);
+}
+
+.hero-text-gradient {
+  background: linear-gradient(135deg, #0066ff 0%, #00a3ff 55%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

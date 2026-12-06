@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+.wrangler/
+*.tsbuildinfo
+
+# Environment & Secrets
+.env
+.env.local
+.dev.vars
+*.local
+
+# Local dev ephemeral postgres data
+.local-pgdata/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
