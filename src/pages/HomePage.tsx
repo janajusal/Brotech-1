@@ -146,8 +146,23 @@ export function HomePage() {
     <div className="pb-10">
       {/* D. HERO SECTION */}
       <section className="mx-auto max-w-7xl px-3 pt-4 sm:px-6">
-        {loading || !activeSlide ? (
+        {loading ? (
           <HeroSkeleton />
+        ) : !activeSlide ? (
+          <div className="rounded-3xl border border-[#DCE7F7] bg-[#F4F8FF] p-12 text-center">
+            <h1 className="font-display text-3xl font-extrabold text-[#0F172A]">
+              FLY BEYOND <span className="hero-text-gradient italic">LIMITS</span>
+            </h1>
+            <p className="mt-2 text-sm text-[#475569]">
+              Innovation in Your Hands — Explore BRO TECH Jaleswar hardware below.
+            </p>
+            <Link
+              to="/catalogue"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0066FF] px-6 py-3 text-sm font-bold text-white"
+            >
+              Open Catalogue <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         ) : (
           <div className="relative overflow-hidden rounded-3xl border border-[#DCE7F7] bg-gradient-to-br from-[#F4F8FF] via-white to-[#DCEBFF] shadow-xl shadow-[#0066FF]/10">
             {/* Subtle futuristic ice-blue ambient orbs & arc */}

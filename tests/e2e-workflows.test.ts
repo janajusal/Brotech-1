@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { getLocalDevDb } from '../src/db/local-pg';
 import type { AppDatabase } from '../src/db/types';
 import { createApiApp } from '../src/server/app';
+import { createEdgeDemoApp } from '../src/server/demo-edge';
 import { computeCouponDiscount, computeOrderTotals } from '../src/server/pricing';
 
 function extractCookieHeader(setCookies: string[]): string {
@@ -306,5 +307,70 @@ describe('BRO TECH Ultra Modern — Full PostgreSQL & Edge API Workflows', () =>
     });
     expect(totalsPaidOdisha.shippingInr).toBe(79);
     expect(totalsPaidOdisha.totalInr).toBe(879);
+  });
+
+  it('serves full storefront, cart, checkout, and admin flows in Edge Demo fallback mode without DATABASE_URL', async () => {
+    const demoApp = createEdgeDemoApp();
+
+    const homeRes = await demoApp.fetch(new Request('http://localhost/api/storefront/home'), env);
+    expect(homeRes.status).toBe(200);
+    const home = await homeRes.json();
+    expect(home.banners.hero.length).toBe(3);
+    expect(home.bestsellers.length).toBeGreaterThan(0);
+
+    const addCartRes = await demoApp.fetch(
+      new Request('http://localhost/api/cart/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: 1, variantId: 'standard', quantity: 1 }),
+      }),
+      env,
+    );
+    expect(addCartRes.status).toBe(200);
+    const cartCookie = extractCookieHeader(getSetCookies(addCartRes));
+
+    const orderRes = await demoApp.fetch(
+      new Request('http://localhost/api/checkout/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Cookie: cartCookie },
+        body: JSON.stringify({
+          customerName: 'Edge Demo Buyer',
+          customerEmail: 'edge@example.com',
+          customerPhone: '+91 9861000001',
+          shippingAddress: {
+            fullName: 'Edge Demo Buyer',
+            phone: '+91 9861000001',
+            line1: 'Station Bazar, Jaleswar',
+            city: 'Jaleswar',
+            state: 'Odisha',
+            postalCode: '756032',
+          },
+          couponCode: 'BROTECH10',
+        }),
+      }),
+      env,
+    );
+    expect(orderRes.status).toBe(201);
+    const orderJson = await orderRes.json();
+    expect(orderJson.order.orderNumber).toMatch(/^BT-/);
+
+    const adminUnauth = await demoApp.fetch(new Request('http://localhost/api/admin/overview'), env);
+    expect(adminUnauth.status).toBe(401);
+
+    const adminLogin = await demoApp.fetch(
+      new Request('http://localhost/api/auth/signin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: env.ADMIN_EMAIL, password: env.ADMIN_PASSWORD }),
+      }),
+      env,
+    );
+    expect(adminLogin.status).toBe(200);
+    const adminCookie = extractCookieHeader(getSetCookies(adminLogin));
+    const adminOv = await demoApp.fetch(
+      new Request('http://localhost/api/admin/overview', { headers: { Cookie: adminCookie } }),
+      env,
+    );
+    expect(adminOv.status).toBe(200);
   });
 });
